@@ -6,6 +6,12 @@ An audit task tracker using Baserow, n8n and Apache Superset.
 
 **Open Review.html** in a browser after extracting the ZIP. This standalone preview uses mock data and requires no login. Choose an owner or tier, click a chart segment, or change the review date to simulate how priority changes.
 
+## Adding tasks in Baserow
+
+Enter an Item and Due Date. Owner is optional and appears as Unassigned in reports when blank. A blank Raw Status is treated as Open without changing the source text. Leave Days Overdue and Escalation Tier empty. Run the workflow manually or wait for 08:00 India time. The two calculated columns update on the next run.
+
+The final workflow summary lists ignored empty rows, defaulted statuses and rows requiring review. Missing items, missing or invalid due dates and unfamiliar statuses are skipped until corrected. The fixed preview uses the 30 original mock tasks. It is independent of the private Baserow table and the local Superset dashboard.
+
 ## Findings on 31 December 2026
 
 Of 30 tasks, 25 were open. 20 of those 25 were overdue (80%). The 12 tasks at L2 accounted for 60% of the overdue work.
