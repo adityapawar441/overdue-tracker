@@ -1,6 +1,16 @@
 # Overdue Tracker
 
-An audit task tracker using Baserow, n8n and Apache Superset.
+[Open the interactive sample dashboard](https://adityapawar441.github.io/overdue-tracker/index.html)
+
+The browser preview uses 30 mock tasks dated 31 December 2026. The Apache Superset dashboard runs separately on the configured laptop. This public repository contains no live workspace records or login credentials.
+
+## Update · 1 January 2027
+
+The scheduled n8n workflow ran successfully at 08:00 IST after the new-task fix. A task with a blank status and a valid due date now enters the normal escalation process. Empty rows are ignored. Incomplete rows appear in the workflow summary for review.
+
+**Test the fix** by extracting the ZIP and running `node test.cjs` in its folder with Node.js 22. The test runs the classifier from the bundled workflow offline. It checks date boundaries, blank status, incomplete rows, repeat runs and year rollover. No account or extra package is required.
+
+**Superset files** include the dashboard import template in `Superset_Overdue.zip` and the example dataset in `audit_tasks.csv`. See the reporting instructions below.
 
 [Download the project ZIP](https://raw.githubusercontent.com/adityapawar441/overdue-tracker/main/Overdue-Tracker.zip)
 
