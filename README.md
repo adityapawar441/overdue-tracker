@@ -1,43 +1,33 @@
-# Overdue Tracker
+# Employee compliance report card
 
-[Open the interactive sample dashboard](https://adityapawar441.github.io/overdue-tracker/index.html)
+[Open the interactive demo](https://adityapawar441.github.io/overdue-tracker/index.html) · [Download the project ZIP](https://raw.githubusercontent.com/adityapawar441/overdue-tracker/main/Overdue-Tracker.zip)
 
-The browser preview uses 30 mock tasks dated 31 December 2026. The Apache Superset dashboard runs separately on the configured laptop. This public repository contains no live workspace records or login credentials.
+This public example uses 30 mock tasks dated 2 January 2027. The company dashboard uses a separate, private import. The demo does not connect to the company workspace.
 
-## Update · 1 January 2027
+## 2 January update
 
-The scheduled n8n workflow ran successfully at 08:00 IST after the new-task fix. A task with a blank status and a valid due date now enters the normal escalation process. Empty rows are ignored. Incomplete rows appear in the workflow summary for review.
+- **Baserow** uses a single-select Raw Status field with Open, In Progress and Completed.
+- **n8n** saves Open for a valid task with a blank status, even if its violation tier is already correct. Explicit selections are preserved. Completed tasks have their overdue fields cleared.
+- **Superset** has 15 visuals, including four count cards, four percentage cards, an employee scorecard, status and escalation breakdowns, longest delay by owner and a task register.
+- **Review.html** lets you try filters, select an employee and simulate a different review date without signing in.
 
-**Test the fix** by extracting the ZIP and running `node test.cjs` in its folder with Node.js 22. The test runs the classifier from the bundled workflow offline. It checks date boundaries, blank status, incomplete rows, repeat runs and year rollover. No account or extra package is required.
+## Sample findings
 
-**Superset files** include the dashboard import template in `Superset_Overdue.zip` and the example dataset in `audit_tasks.csv`. See the reporting instructions below.
+| Measure | Sample result |
+|---|---:|
+| Completed / all tasks | 5 of 30 (16.7%) |
+| Within due date / open | 3 of 25 (12%) |
+| Overdue / open | 22 of 25 (88%) |
+| L2 / open | 20 of 25 (80%) |
 
-[Download the project ZIP](https://raw.githubusercontent.com/adityapawar441/overdue-tracker/main/Overdue-Tracker.zip)
+L2 tasks are included in overdue totals. Completion dates are unavailable, so completion rates cannot establish whether work was finished on time.
 
-**Open Review.html** in a browser after extracting the ZIP. This standalone preview uses mock data and requires no login. Choose an owner or tier, click a chart segment, or change the review date to simulate how priority changes.
+## Setup and tests
 
-## Adding tasks in Baserow
+1. Import `Mock_Audit_Logs.csv` into Baserow. Set Raw Status to **single select** with the exact three labels above. Use date-only ISO format for Due Date, a nullable integer for Days Overdue and text for Item, Owner and Escalation Tier.
+2. Import `Overdue_Tracker.json` into n8n. Set your Baserow API origin and table ID in Settings. Assign a restricted read and update token to both HTTP nodes using Header Auth with the Authorization field and a value of Token followed by a space and your token. Test before enabling the 08:00 Asia/Kolkata schedule.
+3. Enter an Item and Due Date. Leave calculated fields blank. Pending applies until the due date passes, L1 covers 1–2 days late and L2 covers 3 or more. Empty rows are ignored. Incomplete entries are flagged for review. Missing owners appear as Unassigned.
+4. Load `audit_tasks.csv` as public.audit_tasks in PostgreSQL. Preserve column names. Use DATE for Due Date and As Of, INTEGER for Task ID, Days Overdue and the four count columns, and TEXT otherwise. Run `python dashboard.py HOST:PORT` for your audit database, then import `Superset_Overdue.zip` into Superset with your audit_reader credentials. Refresh the snapshot separately when source data changes.
+5. Run `node test.cjs` after extracting the ZIP. The tests use the bundled workflow and cover blank status, single-select values, incomplete records, repeat runs and date boundaries. Node.js 22 requires no additional test packages.
 
-Enter an Item and Due Date. Owner is optional and appears as Unassigned in reports when blank. A blank Raw Status is treated as Open without changing the source text. Leave Days Overdue and Escalation Tier empty. Run the workflow manually or wait for 08:00 India time. The two calculated columns update on the next run.
-
-The final workflow summary lists ignored empty rows, defaulted statuses and rows requiring review. Missing items, missing or invalid due dates and unfamiliar statuses are skipped until corrected. The fixed preview uses the 30 original mock tasks. It is independent of the private Baserow table and the local Superset dashboard.
-
-## Findings on 31 December 2026
-
-Of 30 tasks, 25 were open. 20 of those 25 were overdue (80%). The 12 tasks at L2 accounted for 60% of the overdue work.
-
-| Group | Rule | Tasks |
-|---|---|---:|
-| Pending | Due today or later | 5 |
-| L1 | 1 or 2 days overdue | 8 |
-| L2 | At least 3 days overdue | 12 |
-| Completed | Excluded from escalation | 5 |
-
-## Workflow and reporting
-
-1. Import Mock_Audit_Logs.csv into Baserow. Use text for Item, Owner, Raw Status and Escalation Tier. Use date-only ISO format for Due Date and a nullable integer for Days Overdue.
-2. Import Overdue_Tracker.json into n8n. Set the Baserow API origin and table ID in Settings. Select a Header Auth credential on both HTTP nodes with Authorization set to Token followed by a space and your restricted database token. Run manually before enabling the daily 08:00 Asia/Kolkata trigger. The workflow processes all pages and updates changed records only. The dates are fixed, so re-running on a later day changes the counts.
-3. audit_tasks.csv is the verified reporting snapshot. For a separate Superset installation, load it as public.audit_tasks in PostgreSQL. Preserve the case of the headers. Use DATE for Due Date and As Of, integers for Task ID, Days Overdue and the four count fields, and text for other columns. Run python dashboard.py HOST:PORT to regenerate Superset_Overdue.zip for the audit database. Import that ZIP into Superset with a read-only audit_reader account.
-4. The original demonstration used local Superset with DuckDB, seven charts and filters for Owner, Raw Status and Escalation Tier. The 08:10 Windows refresh was tested after the 08:00 n8n check. The included Python scripts are reference implementations for that local configuration. They require a separate Ubuntu-22.04 WSL installation with DuckDB in ~/audit-bi/.venv, a configured Superset installation, Windows Python with requests, a matching Linux username in refresh_windows.py, and AUDIT_TABLE_ID. Copy the two dataset and refresh scripts to %LOCALAPPDATA%/OverdueTrackerDemo and run refresh_windows.py --enroll with a read-only token for your own table. Schedule refresh_windows.py under the same Windows account. For self-hosting, set the API origin in both the script and the workflow.
-
-The public copy contains mock records, a dated interactive preview and reusable templates. It does not grant access to any live workspace.
+The optional Windows and DuckDB refresh scripts are examples for a separately configured WSL installation. Adjust the Linux user path, API origin and AUDIT_TABLE_ID for your environment. Store tokens outside the repository.
